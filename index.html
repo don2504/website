@@ -445,6 +445,34 @@
   logo.addEventListener('focus', enter);
   logo.addEventListener('blur', leave);
 })();
+
+// Every card leans very slightly towards the cursor (a much gentler version of the envelope's tilt).
+// Eased in script so it never fights the cards' own reveal transitions.
+(function () {
+  if (!window.matchMedia) return;
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var MAX = 2.2;   // degrees at the card's edge (the envelope uses about 3.5)
+  var cards = document.querySelectorAll('.paper, .polaroid, .lined, .banner, .quote, .stat-card, .pinned-stats li, .stickies li, .you-get');
+  Array.prototype.forEach.call(cards, function (el) {
+    if (el.closest('.airmail')) return;
+    var cur = { x: 0, y: 0 }, target = { x: 0, y: 0 }, frame = 0;
+    function step() {
+      cur.x += (target.x - cur.x) * 0.14;
+      cur.y += (target.y - cur.y) * 0.14;
+      var settled = Math.abs(target.x - cur.x) < 0.01 && Math.abs(target.y - cur.y) < 0.01;
+      if (settled && target.x === 0 && target.y === 0) { el.style.transform = ''; frame = 0; return; }
+      el.style.transform = 'perspective(900px) rotateX(' + cur.x.toFixed(2) + 'deg) rotateY(' + cur.y.toFixed(2) + 'deg)';
+      frame = settled ? 0 : requestAnimationFrame(step);
+    }
+    function aim(x, y) { target.x = x; target.y = y; if (!frame) frame = requestAnimationFrame(step); }
+    el.addEventListener('pointermove', function (e) {
+      var r = el.getBoundingClientRect();
+      aim(-((e.clientY - r.top) / r.height - 0.5) * 2 * MAX, ((e.clientX - r.left) / r.width - 0.5) * 2 * MAX);
+    });
+    el.addEventListener('pointerleave', function () { aim(0, 0); });
+  });
+})();
 </script>
 </body>
 </html>
