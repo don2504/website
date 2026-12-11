@@ -473,6 +473,33 @@
     el.addEventListener('pointerleave', function () { aim(0, 0); });
   });
 })();
+
+// Nav: mark the link for the part of the page being read.
+// "What we do" covers What we do + How we work; "Results" covers Results + the case study.
+(function () {
+  var groups = { 'what-we-do': 'what-we-do', 'how-we-work': 'what-we-do', 'results': 'results', 'case-study': 'results', 'team': 'team' };
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id]'));
+  var links = document.querySelectorAll('.site-header nav a:not(.btn)');
+  if (!sections.length || !links.length) return;
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var probe = window.innerHeight * 0.35, current = '';
+    sections.forEach(function (s) {
+      var r = s.getBoundingClientRect();
+      if (r.top <= probe && r.bottom > probe) current = groups[s.id] || '';
+    });
+    Array.prototype.forEach.call(links, function (a) {
+      var on = a.getAttribute('href') === '#' + current;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
+})();
 </script>
 </body>
 </html>

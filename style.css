@@ -193,6 +193,20 @@ a:focus-visible, .btn:focus-visible { outline: 3px solid var(--yellow); outline-
 .site-header nav { display: flex; align-items: center; gap: 34px; }
 .site-header nav a:not(.btn) { font-weight: 700; font-size: 16px; text-decoration: none; }
 .site-header nav a:not(.btn):hover { color: var(--green); }
+/* Active section: the same yellow brush stroke as "simplifies", painted in from the left */
+.site-header nav a:not(.btn) { position: relative; isolation: isolate; transition: color .2s ease; }
+.site-header nav a:not(.btn)::before {
+  content: "";
+  position: absolute;
+  inset: 48% -9px -5px -11px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath fill='%23ffc844' d='M6 20C90 4 190 4 262 12c52 6 92 10 132-2 4 14-2 30-14 34-46 12-96 4-150 0C160 40 80 44 8 56-2 46-2 28 6 20z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  z-index: -1;
+  clip-path: inset(-20% 100% -20% -5%);
+  transition: clip-path .35s ease-out;
+}
+.site-header nav a.active { color: var(--green); }
+.site-header nav a.active::before { clip-path: inset(-20% -5% -20% -5%); }
+@media (prefers-reduced-motion: reduce) { .site-header nav a:not(.btn)::before { transition: none; } }
 
 /* ---------- Hero ---------- */
 
