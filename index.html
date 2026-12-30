@@ -501,5 +501,15 @@
   update();
 })();
 </script>
+<!-- Cloudflare Web Analytics (no cookies). Only loads on the live site, so local tests are not counted. -->
+<script>
+if (/(^|\.)bright\.edu\.vn$/.test(location.hostname)) {
+  var cfBeacon = document.createElement('script');
+  cfBeacon.defer = true;
+  cfBeacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  cfBeacon.setAttribute('data-cf-beacon', '{"token": "fc55215d6f00467facb7835a1235b59f"}');
+  document.body.appendChild(cfBeacon);
+}
+</script>
 </body>
 </html>
